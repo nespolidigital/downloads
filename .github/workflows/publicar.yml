@@ -17,5 +17,11 @@ jobs:
       - run: |
           TAG="${GITHUB_REF_NAME#publicar/}"
           sha256sum *.exe
-          gh release create "$TAG" *.exe --target main --title "$(cat titulo.txt)" --notes-file notas.md
+          # Release que já existe: troca o arquivo no mesmo link (correção sem versão nova)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" *.exe --clobber
+            gh release edit "$TAG" --notes-file notas.md
+          else
+            gh release create "$TAG" *.exe --target main --title "$(cat titulo.txt)" --notes-file notas.md
+          fi
           git push origin --delete "$GITHUB_REF_NAME"
