@@ -1,0 +1,21 @@
+# Publica um programa: suba um ramo "publicar/<tag>" com titulo.txt, notas.md e o .exe.
+# Cria a release da tag apontando para a main e apaga o ramo temporário.
+name: Publicar programa
+on:
+  push:
+    branches: ['publicar/**']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          TAG="${GITHUB_REF_NAME#publicar/}"
+          sha256sum *.exe
+          gh release create "$TAG" *.exe --target main --title "$(cat titulo.txt)" --notes-file notas.md
+          git push origin --delete "$GITHUB_REF_NAME"
